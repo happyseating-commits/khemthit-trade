@@ -38,8 +38,8 @@ nav a small{font-size:11px;background:var(--bg2);border:1px solid var(--line);bo
 .view{display:none}.view.on{display:block}
 .hero{background:var(--deep);color:#eef6f2}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
-h1{font-size:clamp(32px,5vw,52px);line-height:1.1;margin:0 0 16px;text-wrap:balance}
-h2{font-size:clamp(26px,3vw,34px);line-height:1.15;margin:0 0 8px;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.3;margin:0 0 16px;text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.3;margin:0 0 8px;text-wrap:balance}
 h3{font-size:18px;margin:0 0 4px}
 .lead{font-size:17px;max-width:60ch;opacity:.9;margin:0 0 24px}
 .hero .ghost{color:#eef6f2}
@@ -54,8 +54,8 @@ h3{font-size:18px;margin:0 0 4px}
 .spark{height:150px;margin:12px 0}
 .spark svg{width:100%;height:100%;display:block}
 .ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.lv{border-radius:10px;padding:8px;background:#f1f4f2;font-size:12px;color:#4b5d56}
-.lv b{display:block;font:600 15px "IBM Plex Mono",monospace;color:#14231e}
+.lv{border-radius:10px;padding:8px 6px;background:#f1f4f2;font-size:12px;color:#4b5d56}
+.lv b{display:block;font:600 13px "IBM Plex Mono",monospace;color:#14231e}
 .lv.sl{background:#fde9e5}.lv.tp{background:#e3f4ee}.lv.en{background:#fbf1d9}
 .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
@@ -102,6 +102,10 @@ select{font:16px inherit;font-family:inherit;padding:8px 12px;border-radius:10px
 dialog{border:0;border-radius:18px;padding:24px;max-width:420px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0006}
 dialog::backdrop{background:#0007}
 @media(max-width:900px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+.src{font-size:11px;font-weight:600;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.src.live{background:color-mix(in srgb,var(--buy) 15%,transparent);color:var(--buy)}.src.sim{background:var(--bg2);color:var(--mut);border:1px solid var(--line)}.src.shut{background:color-mix(in srgb,var(--wait) 18%,transparent);color:var(--wait)}
+.ladder.dim{opacity:.55}.skel{color:var(--mut);padding:40px 0;text-align:center}
+@media(max-width:760px){.hd{gap:8px}.logo{flex:1}nav{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}nav a{flex:none;white-space:nowrap}}
 @media(max-width:600px){.tiers{grid-template-columns:minmax(0,1fr)}.ladder{grid-template-columns:repeat(3,minmax(0,1fr))}#cP{height:320px}nav a{padding:8px 10px}}
 @media(prefers-reduced-motion:no-preference){.flash{animation:fl .8s}@keyframes fl{from{background:color-mix(in srgb,var(--gold) 30%,transparent)}}}
 </style>
@@ -222,11 +226,14 @@ async function poll(sym,tf){
   if(sym==='XAUUSD'&&SRC[sym]==='spot'){const s=await spot();if(s)a.f=s/rows[rows.length-1].close}
   rows.forEach(b=>{scale(b,a.f);const L=a[a.length-1];if(b.time===L.time)Object.assign(L,b);else if(b.time>L.time){a.push(b);a.shift()}});
 }
+const isOpen=s=>{if(!/XAU|EUR|GBP|JPY/.test(s))return true;const n=new Date(),d=n.getUTCDay(),h=n.getUTCHours();return!(d===6||(d===0&&h<23)||(d===5&&h>=22))};
+const tag=s=>(!isOpen(s)?'<span class="src shut">ตลาดปิด</span>':'')+(SRC[s]?'<span class="src live">สด</span>':'<span class="src sim">จำลอง</span>');
+const TRIED={};
 const srcTxt=s=>({spot:'ราคาจริง',paxg:'ราคาจริง (PAXG)',live:'ราคาจริง'}[SRC[s]]||'ข้อมูลจำลอง');
 function banner(){const L=Object.keys(SY).filter(s=>SRC[s]);
   $('demo').textContent=!L.length?'ตอนนี้แสดงข้อมูลจำลอง เพราะหน้านี้ดึงราคาจากภายนอกไม่ได้ เปิดไฟล์เว็บในเบราว์เซอร์ปกติหรือบนโฮสต์จริงเพื่อดูราคาจริง'
-  :'ราคาจริง: '+L.map(s=>s.replace('USD','')).join(', ')+(SRC.XAUUSD==='spot'?' · ทองใช้ราคาสปอตจาก gold-api.com และแท่งเทียนจาก PAXG ของ Binance':SRC.XAUUSD==='paxg'?' · ทองใช้ราคา PAXG จาก Binance':'')+' · ฟอเร็กซ์ยังเป็นข้อมูลจำลอง · อัปเดตทุก 15 วินาที'}
-async function loadAll(tf){await Promise.allSettled(Object.keys(LIVE).filter(s=>!(DB[s+tf]&&DB[s+tf].live)).map(s=>load(s,tf)));banner();render(true)}
+  :'ราคาจริง: '+L.map(s=>s.replace('USD','')).join(', ')+(SRC.XAUUSD==='spot'?' · ทองใช้ราคาสปอตจาก gold-api.com และแท่งเทียนจาก PAXG ของ Binance':SRC.XAUUSD==='paxg'?' · ทองใช้ราคา PAXG จาก Binance':'')+' · ฟอเร็กซ์ยังเป็นข้อมูลจำลอง · อัปเดตทุก 15 วินาที'+(isOpen('XAUUSD')?'':' · ตอนนี้ตลาดทองและฟอเร็กซ์ปิด เปิดอีกครั้งวันจันทร์ประมาณ 06:00 น. เวลาไทย')}
+async function loadAll(tf){const go=Promise.allSettled(Object.keys(LIVE).filter(s=>!(DB[s+tf]&&DB[s+tf].live)).map(s=>load(s,tf)));await Promise.race([go,new Promise(r=>setTimeout(r,8000))]);const first=!TRIED[tf];TRIED[tf]=true;banner();if(first||curTf()===tf)render(true)}
 function series(sym,tf){
   const key=sym+tf;if(DB[key])return DB[key];
   const r=rng(key),c=SY[sym],t=TF[tf],vol=c.v*t.k,N=320,out=[];
@@ -280,20 +287,20 @@ function hero(){
   const z=calc('XAUUSD','H1'),d=2,a=z.a.slice(-60),hi=Math.max(...a.map(b=>b.high),...z.tp,z.sl),lo=Math.min(...a.map(b=>b.low),...z.tp,z.sl),W=600,H=150,y=v=>H-6-(v-lo)/(hi-lo)*(H-12);
   const pts=a.map((b,i)=>`${(i/(a.length-1)*W*.82).toFixed(1)},${y(b.close).toFixed(1)}`).join(' ');
   const ln=(v,c,t)=>`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><text x="${W-4}" y="${y(v)-4}" text-anchor="end" font-size="11" fill="${c}" font-family="IBM Plex Mono">${t}</text>`;
-  $('heroT').innerHTML=`<div class="top"><div><b style="font-size:18px">XAUUSD</b> <span style="color:#5b6d66">ทองคำ · H1</span></div><span class="pill ${z.dir}">${DL[z.dir]} · ${z.conf}</span></div>
+  $('heroT').innerHTML=`<div class="top"><div><b style="font-size:18px">XAUUSD</b> <span style="color:#5b6d66">ทองคำ · H1</span>${tag('XAUUSD')}</div><span class="pill ${z.dir}">${DL[z.dir]} · ${z.conf}</span></div>
   <div class="row" style="margin-top:6px"><span class="mono" style="font-size:30px;font-weight:600">${fmt(z.px,d)}</span><span class="mono" style="color:${z.chg>=0?'#0e7f66':'#c83d26'}">${z.chg>=0?'▲':'▼'} ${Math.abs(z.chg).toFixed(2)}%</span></div>
   <div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="กราฟราคาทองย้อนหลัง 60 แท่ง">${z.dir==='WAIT'?'':ln(z.sl,'#c83d26','SL')+z.tp.map((v,i)=>ln(v,'#0e7f66','TP'+(i+1))).join('')}<polyline points="${pts}" fill="none" stroke="#a87514" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg></div>
-  <div class="ladder">${[['en','เข้า',z.entry],['sl','SL',z.sl],['tp','TP1',z.tp[0]],['tp','TP2',z.tp[1]],['tp','TP3',z.tp[2]]].map(l=>`<div class="lv ${l[0]}">${l[1]}<b>${fmt(l[2],d)}</b></div>`).join('')}</div>
+  <div class="ladder ${z.dir==='WAIT'?'dim':''}">${[['en','เข้า',z.entry],['sl','SL',z.sl],['tp','TP1',z.tp[0]],['tp','TP2',z.tp[1]],['tp','TP3',z.tp[2]]].map(l=>`<div class="lv ${l[0]}">${l[1]}<b>${fmt(l[2],d)}</b></div>`).join('')}</div>
   <p style="font-size:12px;color:#5b6d66;margin:10px 0 0">${z.dir==='WAIT'?'ยังไม่มีสัญญาณชัด ระดับด้านบนเป็นแผนถ้าราคายืนยันทิศ · ':''}${srcTxt('XAUUSD')} · ไม่ใช่คำแนะนำการลงทุน</p>`;
 }
 const segs=(el,cur,fn)=>{$(el).innerHTML=Object.keys(TF).map(k=>`<button data-k="${k}" class="${k===cur?'on':''}">${k}</button>`).join('');$(el).onclick=e=>{const k=e.target.dataset.k;if(k)fn(k)}};
 function signals(){
   const tf=st.tf,all=Object.keys(SY).map(s=>[s,calc(s,tf)]);
-  segs('tfS',tf,k=>{st.tf=k;save();signals();loadAll(k)});
-  $('tape').innerHTML=all.map(([s,z])=>`<button class="tk ${s===st.sym?'on':''}" data-s="${s}"><span style="font-size:13px;color:var(--mut)">${s}</span><span class="mono">${fmt(z.px,SY[s].d)}</span><span class="mono ${z.chg>=0?'up':'dn'}" style="font-size:13px">${SRC[s]?'● ':''}${z.chg>=0?'▲':'▼'} ${Math.abs(z.chg).toFixed(2)}%</span></button>`).join('');
-  $('sigs').innerHTML=all.map(([s,z])=>{const d=SY[s].d;return`<article class="card sig"><div class="hdr"><div><h3>${s}</h3><span class="note">${SY[s].n} · ${tf}</span></div><span class="pill ${z.dir}">${DL[z.dir]}</span></div>
+  segs('tfS',tf,k=>{st.tf=k;save();render();loadAll(k)});
+  $('tape').innerHTML=all.map(([s,z])=>`<button class="tk ${s===st.sym?'on':''}" data-s="${s}"><span style="font-size:13px;color:var(--mut)">${s}${tag(s)}</span><span class="mono">${fmt(z.px,SY[s].d)}</span><span class="mono ${z.chg>=0?'up':'dn'}" style="font-size:13px">${z.chg>=0?'▲':'▼'} ${Math.abs(z.chg).toFixed(2)}%</span></button>`).join('');
+  $('sigs').innerHTML=all.map(([s,z])=>{const d=SY[s].d;return`<article class="card sig"><div class="hdr"><div><h3>${s}${tag(s)}</h3><span class="note">${SY[s].n} · ${tf}</span></div><span class="pill ${z.dir}">${DL[z.dir]}</span></div>
     <div><div class="row" style="justify-content:space-between;font-size:13px;color:var(--mut)"><span>คะแนน</span><span class="mono">${z.conf}/100</span></div><div class="meter"><i style="width:${z.conf}%;background:${col(z.dir)}"></i></div></div>
-    <div class="lvls"><span>เข้า<b>${fmt(z.entry,d)}</b></span><span>SL<b class="dn">${fmt(z.sl,d)}</b></span><span>R:R<b>1:3</b></span>${z.tp.map((v,i)=>`<span>TP${i+1}<b class="up">${fmt(v,d)}</b></span>`).join('')}</div>
+    ${z.dir==='WAIT'?'<p class="note" style="margin:0">ยังไม่มีจุดเข้า รอให้อินดิเคเตอร์ชี้ไปทางเดียวกันก่อน</p>':`<div class="lvls"><span>เข้า<b>${fmt(z.entry,d)}</b></span><span>SL<b class="dn">${fmt(z.sl,d)}</b></span><span>R:R<b>1:3</b></span>${z.tp.map((v,i)=>`<span>TP${i+1}<b class="up">${fmt(v,d)}</b></span>`).join('')}</div>`}
     <ul class="why">${z.why.map(w=>`<li>${w}</li>`).join('')}</ul>
     <div class="row"><button class="btn ghost" data-z="${s}" style="padding:8px 14px">โซนกลับตัว</button><a class="btn ghost" href="#chart" data-c="${s}" style="padding:8px 14px">ดูกราฟ</a></div></article>`}).join('');
   const z=all.find(x=>x[0]===st.sym)[1],d=SY[st.sym].d;let rows=[],placed=false;
@@ -314,7 +321,7 @@ let CH=null;const OFF=-new Date().getTimezoneOffset()*60;
 function chart(){
   if(!window.LightweightCharts){$('cLoad').textContent='กำลังโหลดไลบรารีกราฟ… ถ้าไม่ขึ้นภายในไม่กี่วินาที ลองรีเฟรชหน้า';return}
   if(CH){CH.list.forEach(c=>c.remove());CH=null}
-  $('symSel').value=st.cs;segs('tfC',st.ct,k=>{st.ct=k;save();chart();loadAll(k)});
+  $('symSel').value=st.cs;segs('tfC',st.ct,k=>{st.ct=k;save();render();loadAll(k)});
   const z=calc(st.cs,st.ct),d=SY[st.cs].d,LW=LightweightCharts;
   const dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
   const grid=dark?'#1d2d28':'#eef2f0',txt=dark?'#9db0a8':'#5b6d66',buy=dark?'#3fc79f':'#0e7f66',sell=dark?'#ff7a63':'#d9472f';
@@ -358,10 +365,10 @@ function route(){
   scrollTo(0,0);loadAll(curTf());
 }
 const curTf=()=>st.v==='chart'?st.ct:st.v==='home'?'H1':st.tf;
-function render(fresh){const v=st.v;if(v==='home')hero();if(v==='signals')signals();if(v==='chart')chart()}
+function render(fresh){const v=st.v;if(!TRIED[curTf()]){const m='<div class="skel">กำลังโหลดราคาจริง…</div>';if(v==='home')$('heroT').innerHTML=m;if(v==='signals'){$('tape').innerHTML='';$('sigs').innerHTML=m;$('zones').innerHTML=''}if(v==='chart')$('cLoad').textContent='กำลังโหลดราคาจริง…';return}if(v==='home')hero();if(v==='signals')signals();if(v==='chart')chart()}
 addEventListener('hashchange',route);route();
 setInterval(()=>{Object.keys(LIVE).forEach(s=>poll(s,curTf()).catch(()=>{}))},15000);
-setInterval(()=>{Object.keys(SY).forEach(s=>tick(s,curTf()));if(st.v==='home')hero();else if(st.v==='signals')signals();else chartTick()},2000);
+setInterval(()=>{Object.keys(SY).forEach(s=>tick(s,curTf()));if(!TRIED[curTf()])return;if(st.v==='home')hero();else if(st.v==='signals')signals();else chartTick()},2000);
 }
 </script>
 </body>
