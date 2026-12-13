@@ -107,6 +107,8 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13.5px}
 .lvls span b{display:block;font:600 14px "IBM Plex Mono",monospace;color:var(--ink)}
 .lvls b.dn{color:var(--sell)}.lvls b.up{color:var(--buy)}
 .why{margin:0;padding-left:18px;font-size:14px;color:var(--mut)}
+.lv small{display:block;font-size:11px;color:var(--mut)}.ladder.plan .lv b{font-size:15px}
+.why2{margin:8px 0 0;padding-left:22px;display:grid;gap:8px;font-size:15px;color:#c4d2cc}.why2 li::marker{color:var(--gold);font-weight:700}
 .wait-msg{margin:0;padding:12px;border:1px dashed var(--line2);border-radius:10px;font-size:14px;color:var(--mut)}
 .two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
 #zones{position:sticky;top:130px}
@@ -135,7 +137,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
 @media(max-width:900px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}#zones{position:static}}
 @media(max-width:760px){
   nav{display:none}.hd{gap:10px}.logo{flex:1}
-  .bnav{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
   .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);text-decoration:none;padding:6px;border-radius:12px;min-height:52px;justify-content:center}
   .bnav a.on{color:var(--gold2);background:var(--card2)}
   body{padding-bottom:76px}
@@ -152,6 +154,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
   <nav id="nav">
     <a href="#home" data-v="home">หน้าแรก</a>
     <a href="#signals" data-v="signals">สัญญาณ</a>
+    <a href="#analysis" data-v="analysis">วิเคราะห์เชิงลึก</a>
     <a href="#chart" data-v="chart">กราฟเทคนิค</a>
     <a href="#home" data-soon="1">ปฏิทินข่าว <small>เร็วๆ นี้</small></a>
     <a href="#home" data-soon="1">รูปแบบกราฟ <small>เร็วๆ นี้</small></a>
@@ -210,6 +213,13 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
   <div class="disc">ไม่ใช่คำแนะนำการลงทุน สัญญาณเหล่านี้คำนวณอัตโนมัติจากอินดิเคเตอร์ทางเทคนิค ไม่รับประกันผลกำไร การเทรดทองคำ ฟอเร็กซ์ และคริปโตมีความเสี่ยงสูง ควรตัดสินใจด้วยตัวเองและใช้เงินที่เสียได้เท่านั้น</div>
 </div></section>
 
+<section class="view band" id="v-analysis"><div class="wrap">
+  <div class="sec-h"><div><h2>วิเคราะห์เชิงลึก</h2><p class="note" style="margin:0">อ่านแนวโน้ม 3 ไทม์เฟรม โครงสร้างราคา และโซนสำคัญ แล้วสรุปเป็นแผนเทรดเดียว: จุดเข้า SL TP พร้อมเหตุผล</p></div><select id="aSym" aria-label="เลือกสินทรัพย์"></select></div>
+  <div class="two"><div style="display:grid;gap:14px"><div class="ticket" id="aPlan"></div><div class="chartbox"><div id="aChart" style="height:340px"></div></div></div>
+  <div style="display:grid;gap:14px"><div class="card" id="aWhy"></div><div class="card" id="aMtf"></div></div></div>
+  <div class="disc">ไม่ใช่คำแนะนำการลงทุน แผนนี้คำนวณอัตโนมัติจากราคาและอินดิเคเตอร์ ไม่รับประกันผล ควรตั้ง SL ทุกครั้งและเสี่ยงไม่เกิน 1–2% ของพอร์ตต่อไม้</div>
+</div></section>
+
 <section class="view band" id="v-chart"><div class="wrap">
   <h2 id="cTitle">กราฟเทคนิค</h2>
   <div class="row" style="margin:12px 0">
@@ -229,7 +239,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
   <div class="disc">ไม่ใช่คำแนะนำการลงทุน ดูแหล่งราคาของแต่ละสินทรัพย์ได้ที่แถบด้านบนสุด</div>
 </div></section>
 </main>
-<nav class="bnav" id="bnav" aria-label="เมนูหลัก"><a href="#home" data-v="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>หน้าแรก</a><a href="#signals" data-v="signals"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-4 1 2-5z"/></svg>สัญญาณ</a><a href="#chart" data-v="chart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>กราฟ</a></nav>
+<nav class="bnav" id="bnav" aria-label="เมนูหลัก"><a href="#home" data-v="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>หน้าแรก</a><a href="#signals" data-v="signals"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-4 1 2-5z"/></svg>สัญญาณ</a><a href="#analysis" data-v="analysis"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 11h6M11 8v6"/></svg>วิเคราะห์</a><a href="#chart" data-v="chart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>กราฟ</a></nav>
 
 <footer class="band"><div class="wrap">เข็มทิศเทรด · ต้นแบบเพื่อสาธิต · เนื้อหาทั้งหมดเป็นข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน</div></footer>
 
@@ -241,8 +251,8 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
 const SY={XAUUSD:{n:'ทองคำ',p:4135,v:.0016,d:2},EURUSD:{n:'ยูโร / ดอลลาร์',p:1.0835,v:.0006,d:5},GBPUSD:{n:'ปอนด์ / ดอลลาร์',p:1.2710,v:.0007,d:5},USDJPY:{n:'ดอลลาร์ / เยน',p:154.20,v:.0007,d:3},BTCUSD:{n:'บิตคอยน์',p:91500,v:.0035,d:1},ETHUSD:{n:'อีเธอเรียม',p:3180,v:.0045,d:2},SOLUSD:{n:'โซลานา',p:142.5,v:.006,d:2}};
 const TF={M15:{s:900,k:1,day:96},H1:{s:3600,k:2,day:24},H4:{s:14400,k:4,day:6}};
 const st={v:'home',tf:'H1',sym:'XAUUSD',ct:'H1',cs:'XAUUSD'};
-try{const s=JSON.parse(localStorage.getItem('kt')||'{}');Object.assign(st,{tf:s.tf||st.tf,sym:s.sym||st.sym,ct:s.ct||st.ct,cs:s.cs||st.cs})}catch(e){}
-const save=()=>{try{localStorage.setItem('kt',JSON.stringify({tf:st.tf,sym:st.sym,ct:st.ct,cs:st.cs}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('kt')||'{}');Object.assign(st,{as:s.as||'XAUUSD',tf:s.tf||st.tf,sym:s.sym||st.sym,ct:s.ct||st.ct,cs:s.cs||st.cs})}catch(e){}
+const save=()=>{try{localStorage.setItem('kt',JSON.stringify({tf:st.tf,sym:st.sym,ct:st.ct,cs:st.cs,as:st.as}))}catch(e){}};
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 function rng(seed){let a=0;for(const c of seed)a=(a*31+c.charCodeAt(0))|0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -354,6 +364,66 @@ document.addEventListener('click',e=>{
 function dlg(t,b){$('dT').textContent=t;$('dB').textContent=b;try{$('dlg').showModal()}catch(e){}}
 $('login').onclick=()=>dlg('เข้าสู่ระบบ','ระบบสมาชิกและ Pro จะเปิดในรอบถัดไป เมื่อเลือกที่โฮสต์เว็บแล้ว');$('dX').onclick=()=>$('dlg').close();
 $('symSel').innerHTML=Object.keys(SY).map(s=>`<option value="${s}">${s} · ${SY[s].n}</option>`).join('');
+function swings(a,k=2){const H=[],L=[];for(let i=k;i<a.length-k;i++){let h=true,l=true;for(let j=1;j<=k;j++){if(a[i].high<=a[i-j].high||a[i].high<a[i+j].high)h=false;if(a[i].low>=a[i-j].low||a[i].low>a[i+j].low)l=false}if(h)H.push({i,p:a[i].high});if(l)L.push({i,p:a[i].low})}return{H,L}}
+function deep(sym){
+  const d=SY[sym].d,f=v=>fmt(v,d),T={M15:calc(sym,'M15'),H1:calc(sym,'H1'),H4:calc(sym,'H4')};
+  const trend=z=>{const i=z.a.length-1,a=z.e20[i]>z.e50[i],b=z.px>z.e200[i];return a&&b?2:!a&&!b?-2:a?1:-1};
+  const tw={M15:1,H1:2,H4:3},tt={};let score=0;for(const k in T){tt[k]=trend(T[k]);score+=tt[k]*tw[k]}
+  const z=T.H1,a=z.a,i=a.length-1,atr=z.at[i],px=z.px,sw=swings(a.slice(-150)),off=a.length-Math.min(150,a.length);
+  const H=sw.H.map(s=>({i:s.i+off,p:s.p})),L=sw.L.map(s=>({i:s.i+off,p:s.p}));
+  const h2=H.slice(-2),l2=L.slice(-2);let struct='ไซด์เวย์',sd=0;
+  if(h2.length==2&&l2.length==2){if(h2[1].p>h2[0].p&&l2[1].p>l2[0].p){struct='ขาขึ้น (ยอดสูงขึ้น ฐานสูงขึ้น)';sd=1}else if(h2[1].p<h2[0].p&&l2[1].p<l2[0].p){struct='ขาลง (ยอดต่ำลง ฐานต่ำลง)';sd=-1}}
+  const lastH=H[H.length-1],lastL=L[L.length-1];let bos='';
+  if(lastH&&px>lastH.p){bos='ราคาเบรกยอดล่าสุด '+f(lastH.p)+' ขึ้นไปแล้ว (BOS ขาขึ้น)';sd=Math.max(sd,1)}
+  else if(lastL&&px<lastL.p){bos='ราคาหลุดฐานล่าสุด '+f(lastL.p)+' ลงมาแล้ว (BOS ขาลง)';sd=Math.min(sd,-1)}
+  score+=sd*2;
+  const bias=score>=5?'BUY':score<=-5?'SELL':'WAIT',sg=bias==='SELL'?-1:1;
+  const lv=[...z.zones.map(q=>({n:q[0],p:q[1]})),{n:'EMA50',p:z.e50[i]},{n:'EMA200',p:z.e200[i]}];
+  if(lastL)lv.push({n:'ฐานล่าสุด',p:lastL.p});if(lastH)lv.push({n:'ยอดล่าสุด',p:lastH.p});
+  const plan=dir=>{const s=dir==='SELL'?-1:1;
+    const cands=lv.filter(q=>s>0?q.p<px&&px-q.p<2.5*atr:q.p>px&&q.p-px<2.5*atr).sort((x,y)=>s>0?y.p-x.p:x.p-y.p);
+    let ent=cands[0]?cands[0].p:px,how=cands[0]?'ตั้ง Limit รอที่':'เข้าที่ราคาตลาด';if(Math.abs(ent-px)<.25*atr){ent=px;how='เข้าที่ราคาตลาด ราคาอยู่ที่'}
+    const near=lv.filter(q=>Math.abs(q.p-ent)<.35*atr).map(q=>q.n);
+    const sw2=s>0?L.filter(q=>q.p<ent-.2*atr).pop():H.filter(q=>q.p>ent+.2*atr).pop();
+    let sl=sw2?sw2.p-s*.3*atr:ent-s*1.5*atr;if(Math.abs(ent-sl)<atr)sl=ent-s*atr;if(Math.abs(ent-sl)>3*atr)sl=ent-s*3*atr;
+    const R=Math.abs(ent-sl),tgt=lv.filter(q=>s>0?q.p>ent+R:q.p<ent-R).sort((x,y)=>s>0?x.p-y.p:y.p-x.p);
+    const tp=[tgt[0]?tgt[0].p:ent+s*1.5*R];tp.push(tgt.find(q=>s*(q.p-tp[0])>.5*R)?.p??ent+s*2.5*R);tp.push(ent+s*Math.max(3.5*R,Math.abs(tp[1]-ent)+R));
+    return{dir,ent,how,near:[...new Set(near)],sl,tp,R,rr:tp.map(t=>Math.abs(t-ent)/R),tpn:[tgt[0]?.n,tgt.find(q=>s*(q.p-tp[0])>.5*R)?.n,null],swn:sw2?(s>0?'ใต้ฐานล่าสุด ':'เหนือยอดล่าสุด ')+f(sw2.p):'1.5 เท่า ATR'}};
+  const main=plan(bias==='WAIT'?(score>=0?'BUY':'SELL'):bias),alt=plan(main.dir==='BUY'?'SELL':'BUY');
+  const tn={2:'ขาขึ้นชัด',1:'เอียงขึ้น','-1':'เอียงลง','-2':'ขาลงชัด'};
+  const why=[];
+  why.push(`แนวโน้มหลายไทม์เฟรม: H4 ${tn[tt.H4]}, H1 ${tn[tt.H1]}, M15 ${tn[tt.M15]}`+(Math.sign(tt.H4)===Math.sign(tt.H1)&&Math.sign(tt.H1)===Math.sign(tt.M15)?' ทุกไทม์เฟรมไปทางเดียวกัน':' ไทม์เฟรมยังขัดกันบางส่วน'));
+  why.push('โครงสร้างราคา H1: '+struct+(bos?' · '+bos:''));
+  why.push(`${main.how} ${f(main.ent)}`+(main.near.length?` ซึ่งเป็นโซนที่หลายระดับซ้อนกัน (${main.near.join(', ')})`:''));
+  why.push(`SL ${f(main.sl)} วาง${main.swn} พร้อมระยะเผื่อจากความผันผวน (ATR) ถ้าราคาไปถึงจุดนี้แปลว่าโครงสร้างที่ใช้วางแผนเสียแล้ว`);
+  why.push(`TP1 ${f(main.tp[0])}${main.tpn[0]?' ที่ '+main.tpn[0]:''} · TP2 ${f(main.tp[1])}${main.tpn[1]?' ที่ '+main.tpn[1]:''} · TP3 ${f(main.tp[2])} ปล่อยวิ่งตามเทรนด์`);
+  const r=z.r[i];why.push('RSI H1 '+r.toFixed(0)+(r>70?' ซื้อมากเกินไป ไม่ควรไล่ราคา รอย่อก่อน':r<30?' ขายมากเกินไป ระวังเด้ง ไม่ควรไล่ขาย':r>50?' ฝั่งซื้อยังได้เปรียบ':' ฝั่งขายยังได้เปรียบ'));
+  why.push('ADX H1 '+z.ad[i].toFixed(0)+(z.ad[i]>=25?' เทรนด์มีแรง เหมาะเทรดตามทาง':' เทรนด์อ่อน ราคามักแกว่งในกรอบ ควรลดขนาดไม้'));
+  const conf=Math.max(20,Math.min(90,Math.round(45+Math.abs(score)*3+main.near.length*4+(z.ad[i]>=25?6:0)-(bias==='WAIT'?20:0))));
+  const cancel=main.dir==='BUY'?`ถ้าแท่ง H1 ปิดต่ำกว่า ${f(main.sl)} ให้ยกเลิกแผนซื้อ`:`ถ้าแท่ง H1 ปิดสูงกว่า ${f(main.sl)} ให้ยกเลิกแผนขาย`;
+  return{sym,d,bias,score,conf,main,alt,why,cancel,tt,struct,atr,z,px};
+}
+let ACH=null;
+function analysis(){
+  const sym=st.as||'XAUUSD';$('aSym').value=sym;
+  const A=deep(sym),m=A.main,f=v=>fmt(v,A.d),DT={BUY:'ซื้อ',SELL:'ขาย'};
+  const head=A.bias==='WAIT'?`ยังไม่มีทิศชัด แผนหลักคือ<b>${DT[m.dir]}</b>เมื่อราคา${m.dir==='BUY'?'ย่อลงมา':'เด้งขึ้นไป'}ถึงโซน`:`มุมมองหลัก: <b>${DT[m.dir]}</b>`;
+  const row=(n,v,c,x)=>`<div class="lv ${c}">${n}<b>${f(v)}</b>${x?`<small>${x}</small>`:''}</div>`;
+  $('aPlan').innerHTML=`<div class="top"><div><h3 style="font-size:22px;margin:0">${sym}${tag(sym)}</h3><span class="note">${SY[sym].n} · วิเคราะห์จาก H4, H1, M15</span></div><span class="pill ${A.bias}">${A.bias==='WAIT'?'รอ':DT[m.dir]} · ${A.conf}</span></div>
+  <p style="margin:12px 0 14px;font-size:17px">${head} · ราคาตอนนี้ <span class="mono">${f(A.px)}</span></p>
+  <div class="ladder plan">${row('จุดเข้า',m.ent,'en',m.how.startsWith('ตั้ง')?'Limit':'Market')}${row('SL',m.sl,'sl','-1R')}${m.tp.map((t,k)=>row('TP'+(k+1),t,'tp','+'+m.rr[k].toFixed(1)+'R')).join('')}</div>
+  <p class="wait-msg" style="margin-top:12px">${A.cancel}</p>`;
+  $('aWhy').innerHTML=`<h3>เหตุผลในการเข้า</h3><ol class="why2">${A.why.map(w=>`<li>${w}</li>`).join('')}</ol>`;
+  $('aMtf').innerHTML=`<h3>ภาพรวมหลายไทม์เฟรม</h3><table><tr><th>ไทม์เฟรม</th><th>แนวโน้ม</th><th class="n">RSI</th><th class="n">ADX</th></tr>${['H4','H1','M15'].map(k=>{const q=calc(sym,k),i=q.a.length-1,t=A.tt[k];return`<tr><td class="mono">${k}</td><td class="${t>0?'up':'dn'}">${t>0?'▲':'▼'} ${{2:'ขาขึ้นชัด',1:'เอียงขึ้น','-1':'เอียงลง','-2':'ขาลงชัด'}[t]}</td><td class="n mono">${q.r[i].toFixed(0)}</td><td class="n mono">${q.ad[i].toFixed(0)}</td></tr>`}).join('')}</table>
+  <h3 style="margin-top:18px">แผนสำรอง: ${DT[A.alt.dir]}</h3><p class="note" style="margin:4px 0 0">ถ้าราคาเปลี่ยนทิศจนแผนหลักยกเลิก ดูจุด${DT[A.alt.dir]}ที่ <span class="mono">${f(A.alt.ent)}</span> SL <span class="mono">${f(A.alt.sl)}</span> TP1 <span class="mono">${f(A.alt.tp[0])}</span></p>`;
+  if(window.LightweightCharts){if(ACH){ACH.remove();ACH=null}
+    const a=A.z.a.slice(-120),c=LightweightCharts.createChart($('aChart'),{autoSize:true,layout:{background:{color:'transparent'},textColor:'#93a69e',fontFamily:'IBM Plex Mono'},grid:{vertLines:{color:'#14201c'},horzLines:{color:'#14201c'}},rightPriceScale:{borderVisible:false},timeScale:{borderVisible:false,timeVisible:true}});
+    const cs=c.addCandlestickSeries({upColor:'#22c58b',downColor:'#ff6262',borderVisible:false,wickUpColor:'#22c58b',wickDownColor:'#ff6262',priceFormat:{type:'price',precision:A.d,minMove:1/10**A.d}});
+    cs.setData(a.map(b=>({time:b.time+OFF,open:b.open,high:b.high,low:b.low,close:b.close})));
+    [['เข้า',m.ent,'#e2b04a'],['SL',m.sl,'#ff6262'],...m.tp.map((t,k)=>['TP'+(k+1),t,'#22c58b'])].forEach(([n,p,col])=>cs.createPriceLine({price:p,color:col,lineWidth:n==='เข้า'?2:1,lineStyle:n==='เข้า'?0:2,axisLabelVisible:true,title:n}));
+    c.timeScale().fitContent();ACH=c}
+}
+
 let CH=null;const OFF=-new Date().getTimezoneOffset()*60;
 function chart(){
   if(!window.LightweightCharts){$('cLoad').textContent='กำลังโหลดไลบรารีกราฟ… ถ้าไม่ขึ้นภายในไม่กี่วินาที ลองรีเฟรชหน้า';return}
@@ -391,22 +461,24 @@ function chartTick(){
   CH.rs.update({time:t,value:z.r[i]});CH.mh.update({time:t,value:z.hist[i],color:z.hist[i]>=0?CH.buy:CH.sell});CH.ml.update({time:t,value:z.mac[i]});CH.sl.update({time:t,value:z.sig[i]});
   stats(z);
 }
+$('aSym').innerHTML=Object.keys(SY).map(s=>`<option value="${s}">${s} · ${SY[s].n}</option>`).join('');$('aSym').onchange=e=>{st.as=e.target.value;save();render()};
 $('symSel').onchange=e=>{st.cs=e.target.value;save();chart()};
 ['oEma','oLv','oPv'].forEach(id=>$(id).onchange=chart);
 function route(){
-  let v=location.hash.slice(1);if(!['home','signals','chart'].includes(v))v='home';st.v=v;
+  let v=location.hash.slice(1);if(!['home','signals','analysis','chart'].includes(v))v='home';st.v=v;
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
   render(false);
+  if(v!=='analysis'&&ACH){ACH.remove();ACH=null}if(v==='analysis'){loadAll('M15');loadAll('H4')}
   if(v!=='chart'&&CH){CH.list.forEach(c=>c.remove());CH=null}
   scrollTo(0,0);loadAll(curTf());
 }
-const curTf=()=>st.v==='chart'?st.ct:st.v==='home'?'H1':st.tf;
+const curTf=()=>st.v==='chart'?st.ct:st.v==='signals'?st.tf:'H1';
 function ticker(){if(!TRIED[curTf()])return;$('tick').innerHTML=Object.keys(SY).map(s=>{const z=calc(s,curTf());return`<a href="#signals" data-s="${s}"><b>${s}</b><span class="mono">${fmt(z.px,SY[s].d)}</span><span class="mono ${z.chg>=0?'up':'dn'}">${z.chg>=0?'+':''}${z.chg.toFixed(2)}%</span></a>`}).join('')}
-function render(fresh){const v=st.v;if(!TRIED[curTf()]){const m='<div class="skel">กำลังโหลดราคาจริง…</div>';if(v==='home')$('heroT').innerHTML=m;if(v==='signals'){$('tape').innerHTML='';$('sigs').innerHTML=m;$('zones').innerHTML=''}if(v==='chart')$('cLoad').textContent='กำลังโหลดราคาจริง…';return}if(v==='home')hero();if(v==='signals')signals();if(v==='chart')chart();ticker()}
+function render(fresh){const v=st.v;if(v==='analysis'){if(TRIED.M15&&TRIED.H1&&TRIED.H4){analysis();ticker()}else $('aPlan').innerHTML='<div class="skel">กำลังโหลดราคาจริง 3 ไทม์เฟรม…</div>';return}if(!TRIED[curTf()]){const m='<div class="skel">กำลังโหลดราคาจริง…</div>';if(v==='home')$('heroT').innerHTML=m;if(v==='signals'){$('tape').innerHTML='';$('sigs').innerHTML=m;$('zones').innerHTML=''}if(v==='chart')$('cLoad').textContent='กำลังโหลดราคาจริง…';return}if(v==='home')hero();if(v==='signals')signals();if(v==='chart')chart();ticker()}
 addEventListener('hashchange',route);route();
-setInterval(()=>{Object.keys(LIVE).forEach(s=>poll(s,curTf()).catch(()=>{}))},15000);
-setInterval(()=>{Object.keys(SY).forEach(s=>tick(s,curTf()));if(!TRIED[curTf()])return;ticker();if(st.v==='home')hero();else if(st.v==='signals')signals();else chartTick()},2000);
+setInterval(async()=>{const tfs=st.v==='analysis'?['M15','H1','H4']:[curTf()];await Promise.allSettled(Object.keys(LIVE).flatMap(s=>tfs.map(t=>poll(s,t))));if(st.v==='analysis')render()},15000);
+setInterval(()=>{Object.keys(SY).forEach(s=>tick(s,curTf()));if(!TRIED[curTf()]||st.v==='analysis')return;ticker();if(st.v==='home')hero();else if(st.v==='signals')signals();else chartTick()},2000);
 }
 </script>
 </body>
