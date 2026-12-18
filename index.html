@@ -221,6 +221,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
 
 <section class="view band" id="v-stats"><div class="wrap">
   <div class="sec-h"><div><h2>สถิติย้อนหลัง</h2><p class="note" style="margin:0">จำลองการเข้าทุกครั้งที่สัญญาณขึ้น ซื้อ หรือ ขาย บนแท่งเทียนย้อนหลัง 1,000 แท่ง แล้วนับว่าไปถึง TP หรือโดน SL ก่อน</p></div><div class="seg" id="tfB"></div></div>
+  <div class="card" style="margin:0 0 14px;display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="bf"> ตัวกรอง: เทรดตามเทรนด์ใหญ่ (EMA200) และ ADX ≥ 20 เท่านั้น</label><span id="bfCmp" style="font-size:14px"></span></div>
   <div class="stats" id="btSum" style="margin:0 0 14px"></div>
   <div class="two"><div class="card scroll"><table id="btTbl"></table><p class="note" style="margin:10px 0 0">กดที่แถวเพื่อดูรายไม้ของสินทรัพย์นั้น</p></div><div class="card" id="btDet"></div></div>
   <div class="card" style="margin-top:14px"><h3>กติกาการจำลอง</h3><ul class="why" style="margin-top:8px">
@@ -228,6 +229,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
     <li>SL ห่าง 1.5 เท่าของ ATR · TP1, TP2, TP3 ที่ 1R, 2R, 3R</li>
     <li>นับว่า <b>ชนะ</b> เมื่อราคาไปถึง TP1 ก่อนโดน SL ถ้าแท่งเดียวกันแตะทั้งสองฝั่ง นับว่าโดน SL ก่อน (แบบระวังไว้ก่อน)</li>
     <li>กำไรรวมคิดแบบปิด 1/3 ที่ TP1, TP2, TP3 และเลื่อน SL มาที่จุดเข้าหลังถึง TP1 จึงได้ −1R, +0.33R, +1R หรือ +2R ต่อไม้</li>
+    <li>ตัวกรอง: ข้ามสัญญาณซื้อเมื่อราคาอยู่ใต้ EMA200 ข้ามสัญญาณขายเมื่อราคาอยู่เหนือ EMA200 และข้ามเมื่อ ADX ต่ำกว่า 20 (ตลาดไม่มีเทรนด์)</li>
     <li>ยังไม่รวมค่าสเปรดและค่าคอมมิชชัน ผลจริงจะต่ำกว่านี้</li></ul></div>
   <div class="disc">ไม่ใช่คำแนะนำการลงทุน สถิติย้อนหลังไม่รับประกันผลในอนาคต ช่วงเวลาที่ทดสอบสั้น (1,000 แท่ง) ผลอาจเปลี่ยนมากเมื่อสภาพตลาดเปลี่ยน</div>
 </div></section>
@@ -263,8 +265,8 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
 const SY={XAUUSD:{n:'ทองคำ',p:4135,v:.0016,d:2},EURUSD:{n:'ยูโร / ดอลลาร์',p:1.0835,v:.0006,d:5},GBPUSD:{n:'ปอนด์ / ดอลลาร์',p:1.2710,v:.0007,d:5},USDJPY:{n:'ดอลลาร์ / เยน',p:154.20,v:.0007,d:3},BTCUSD:{n:'บิตคอยน์',p:91500,v:.0035,d:1},ETHUSD:{n:'อีเธอเรียม',p:3180,v:.0045,d:2},SOLUSD:{n:'โซลานา',p:142.5,v:.006,d:2}};
 const TF={M1:{s:60,k:.3,day:1440},M5:{s:300,k:.55,day:288},M15:{s:900,k:1,day:96},H1:{s:3600,k:2,day:24},H4:{s:14400,k:4,day:6}};
 const st={v:'home',tf:'H1',sym:'XAUUSD',ct:'H1',cs:'XAUUSD'};
-try{const s=JSON.parse(localStorage.getItem('kt')||'{}');Object.assign(st,{bt:s.bt||'H1',bs:s.bs||'XAUUSD',as:s.as||'XAUUSD',tf:s.tf||st.tf,sym:s.sym||st.sym,ct:s.ct||st.ct,cs:s.cs||st.cs})}catch(e){}
-const save=()=>{try{localStorage.setItem('kt',JSON.stringify({tf:st.tf,sym:st.sym,ct:st.ct,cs:st.cs,as:st.as,bt:st.bt,bs:st.bs}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('kt')||'{}');Object.assign(st,{bf:!!s.bf,bt:s.bt||'H1',bs:s.bs||'XAUUSD',as:s.as||'XAUUSD',tf:s.tf||st.tf,sym:s.sym||st.sym,ct:s.ct||st.ct,cs:s.cs||st.cs})}catch(e){}
+const save=()=>{try{localStorage.setItem('kt',JSON.stringify({tf:st.tf,sym:st.sym,ct:st.ct,cs:st.cs,as:st.as,bt:st.bt,bs:st.bs,bf:st.bf}))}catch(e){}};
 const $=id=>document.getElementById(id);
 const fmt=(x,d)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 function rng(seed){let a=0;for(const c of seed)a=(a*31+c.charCodeAt(0))|0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -442,11 +444,11 @@ function analysis(){
 
 const dayK=tf=>Math.min(TF[tf].day,300);
 function scoreAt(z,i){const c=z.a[i].close,r=z.r[i];return(c>z.e50[i]?1:-1)+(z.e20[i]>z.e50[i]?1:-1)+(c>z.e200[i]?.5:-.5)+(z.hist[i]>0?1:-1)+(r>=70?-1:r<=30?1:r>50?.5:-.5)+(z.so.k[i]>z.so.d[i]?.5:-.5)}
-function backtest(sym,tf){
-  const z=calc(sym,tf),a=z.a,k=a.length+':'+a[a.length-1].time;if(a._bk===k)return a._bt;
+function backtest(sym,tf,fl){fl=fl===undefined?!!st.bf:fl;
+  const z=calc(sym,tf),a=z.a,k=a.length+':'+a[a.length-1].time+':'+fl;a._bc=a._bc||{};if(a._bc[k])return a._bc[k];
   const T=[];let i=210;
   while(i<a.length-2){
-    const s=scoreAt(z,i),dir=s>=2.5?1:s<=-2.5?-1:0;if(!dir){i++;continue}
+    const s=scoreAt(z,i),dir=s>=2.5?1:s<=-2.5?-1:0;if(!dir||(fl&&(dir*(a[i].close-z.e200[i])<0||z.ad[i]<20))){i++;continue}
     const en=a[i].close,R=1.5*z.at[i],sl=en-dir*R,tp=[1,2,3].map(m=>en+dir*m*R);let hit=0,out=null,j=i+1,be=false;
     for(;j<a.length;j++){const b=a[j],lo=dir>0?b.low:b.high,hi=dir>0?b.high:b.low,stop=be?en:sl;
       if(dir*(lo-stop)<=0){out=hit;break}
@@ -456,13 +458,15 @@ function backtest(sym,tf){
     T.push({t:a[i].time,dir,en,hit:out,r:[-1,1/3,1,2][out],bars:j-i});i=j+1;
   }
   const n=T.length,w=T.filter(t=>t.hit>=1).length,res={n,w,l:n-w,wr:n?w/n*100:0,tp2:n?T.filter(t=>t.hit>=2).length/n*100:0,tp3:n?T.filter(t=>t.hit>=3).length/n*100:0,R:T.reduce((x,t)=>x+t.r,0),T,from:a[210].time,to:a[a.length-1].time};
-  a._bk=k;a._bt=res;return res;
+  a._bc[k]=res;return res;
 }
 const fR=v=>(Math.abs(v)<.05?'0.0':(v>0?'+':'')+v.toFixed(1))+'R';
 const when=t=>new Date(t*1000).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function statsView(){
   const tf=st.bt||'H1';segs('tfB',tf,k=>{st.bt=k;save();render();loadAll(k)});
-  const all=Object.keys(SY).map(s=>[s,backtest(s,tf)]),live=all.filter(([s])=>SRC[s]);
+  $('bf').checked=!!st.bf;const all=Object.keys(SY).map(s=>[s,backtest(s,tf)]),live=all.filter(([s])=>SRC[s]);
+  const cmp=fl=>{const L=Object.keys(LIVE).filter(s=>SRC[s]).map(s=>backtest(s,tf,fl)),n=L.reduce((x,b)=>x+b.n,0),w=L.reduce((x,b)=>x+b.w,0),r=L.reduce((x,b)=>x+b.R,0);return{n,wr:n?w/n*100:0,r}},c0=cmp(false),c1=cmp(true);
+  $('bfCmp').innerHTML=`ไม่กรอง: ชนะ <b>${c0.wr.toFixed(0)}%</b> จาก ${c0.n} ไม้ (${fR(c0.r)}) · ใช้ตัวกรอง: ชนะ <b class="${c1.wr>c0.wr?'up':'dn'}">${c1.wr.toFixed(0)}%</b> จาก ${c1.n} ไม้ (${fR(c1.r)}) <span class="note">· เฉพาะสินทรัพย์ราคาจริง</span>`;
   const sum=live.reduce((o,[,b])=>({n:o.n+b.n,w:o.w+b.w,R:o.R+b.R}),{n:0,w:0,R:0});
   $('btSum').innerHTML=[['ไม้ทั้งหมด (ราคาจริง)',sum.n],['ชนะ (ถึง TP1)',sum.w],['แพ้ (โดน SL ก่อน)',sum.n-sum.w],['อัตราชนะ',(sum.n?(sum.w/sum.n*100).toFixed(1):'0')+'%'],['กำไรรวม',fR(sum.R)]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
   $('btTbl').innerHTML=`<thead><tr><th>สินทรัพย์</th><th class="n">ไม้</th><th class="n">ชนะ</th><th class="n">แพ้</th><th class="n">% ชนะ</th><th class="n">ถึง TP2</th><th class="n">ถึง TP3</th><th class="n">กำไรรวม</th></tr></thead><tbody>${all.map(([s,b])=>`<tr class="${s===st.bs?'now':''}" data-b="${s}" style="cursor:pointer"><td><b>${s}</b>${tag(s)}</td><td class="n mono">${b.n}</td><td class="n mono up">${b.w}</td><td class="n mono dn">${b.l}</td><td class="n mono"><b>${b.wr.toFixed(0)}%</b></td><td class="n mono">${b.tp2.toFixed(0)}%</td><td class="n mono">${b.tp3.toFixed(0)}%</td><td class="n mono ${b.R>=0?'up':'dn'}">${fR(b.R)}</td></tr>`).join('')}</tbody>`;
@@ -512,6 +516,7 @@ function chartTick(){
   CH.rs.update({time:t,value:z.r[i]});CH.mh.update({time:t,value:z.hist[i],color:z.hist[i]>=0?CH.buy:CH.sell});CH.ml.update({time:t,value:z.mac[i]});CH.sl.update({time:t,value:z.sig[i]});
   stats(z);
 }
+$('bf').onchange=e=>{st.bf=e.target.checked;save();render()};
 $('aSym').innerHTML=Object.keys(SY).map(s=>`<option value="${s}">${s} · ${SY[s].n}</option>`).join('');$('aSym').onchange=e=>{st.as=e.target.value;save();render()};
 $('symSel').onchange=e=>{st.cs=e.target.value;save();chart()};
 ['oEma','oLv','oPv'].forEach(id=>$(id).onchange=chart);
