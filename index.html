@@ -109,6 +109,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:13.5px}
 .why{margin:0;padding-left:18px;font-size:14px;color:var(--mut)}
 .lv small{display:block;font-size:11px;color:var(--mut)}.ladder.plan .lv b{font-size:15px}
 .why2{margin:8px 0 0;padding-left:22px;display:grid;gap:8px;font-size:15px;color:#c4d2cc}.why2 li::marker{color:var(--gold);font-weight:700}
+.odds{font-size:14px;color:var(--mut)}.odds b{font-size:20px;color:var(--ink)}.odds b.up{color:var(--buy)}.odds b.dn{color:var(--sell)}
 .wait-msg{margin:0;padding:12px;border:1px dashed var(--line2);border-radius:10px;font-size:14px;color:var(--mut)}
 .two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
 #zones{position:sticky;top:130px}
@@ -229,6 +230,7 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(3px)}
     <li>SL ห่าง 1.5 เท่าของ ATR · TP1, TP2, TP3 ที่ 1R, 2R, 3R</li>
     <li>นับว่า <b>ชนะ</b> เมื่อราคาไปถึง TP1 ก่อนโดน SL ถ้าแท่งเดียวกันแตะทั้งสองฝั่ง นับว่าโดน SL ก่อน (แบบระวังไว้ก่อน)</li>
     <li>กำไรรวมคิดแบบปิด 1/3 ที่ TP1, TP2, TP3 และเลื่อน SL มาที่จุดเข้าหลังถึง TP1 จึงได้ −1R, +0.33R, +1R หรือ +2R ต่อไม้</li>
+    <li>โอกาสบนการ์ดสัญญาณ: ดูไม้ในอดีตที่ทิศเดียวกันและคะแนนแรงพอๆ กัน แล้วนับว่าถึง TP1, TP2, TP3 กี่เปอร์เซ็นต์ ถ้าไม้คล้ายกันมีน้อย จะเฉลี่ยเข้าหาค่ารวมทั้งหมดเพื่อไม่ให้ตัวเลขแกว่งเกินจริง</li>
     <li>ตัวกรอง: ข้ามสัญญาณซื้อเมื่อราคาอยู่ใต้ EMA200 ข้ามสัญญาณขายเมื่อราคาอยู่เหนือ EMA200 และข้ามเมื่อ ADX ต่ำกว่า 20 (ตลาดไม่มีเทรนด์)</li>
     <li>ยังไม่รวมค่าสเปรดและค่าคอมมิชชัน ผลจริงจะต่ำกว่านี้</li></ul></div>
   <div class="disc">ไม่ใช่คำแนะนำการลงทุน สถิติย้อนหลังไม่รับประกันผลในอนาคต ช่วงเวลาที่ทดสอบสั้น (1,000 แท่ง) ผลอาจเปลี่ยนมากเมื่อสภาพตลาดเปลี่ยน</div>
@@ -349,7 +351,7 @@ function hero(){
   const z=calc('XAUUSD','H1'),d=2,a=z.a.slice(-60),hi=Math.max(...a.map(b=>b.high),...z.tp,z.sl),lo=Math.min(...a.map(b=>b.low),...z.tp,z.sl),W=600,H=150,y=v=>H-6-(v-lo)/(hi-lo)*(H-12);
   const pts=a.map((b,i)=>`${(i/(a.length-1)*W*.82).toFixed(1)},${y(b.close).toFixed(1)}`).join(' ');
   const ln=(v,c,t)=>`<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><text x="${W-4}" y="${y(v)-4}" text-anchor="end" font-size="11" fill="${c}" font-family="IBM Plex Mono">${t}</text>`;
-  $('heroT').innerHTML=`<div class="top"><div><b style="font-size:18px">XAUUSD</b> <span style="color:var(--mut)">ทองคำ · H1</span>${tag('XAUUSD')}</div><span class="pill ${z.dir}">${DL[z.dir]} · ${z.conf}</span></div>
+  $('heroT').innerHTML=`<div class="top"><div><b style="font-size:18px">XAUUSD</b> <span style="color:var(--mut)">ทองคำ · H1</span>${tag('XAUUSD')}</div><span class="pill ${z.dir}">${DL[z.dir]}${(q=>q?' · โอกาส '+q.p1+'%':'')(z.dir==='WAIT'?null:prob('XAUUSD','H1',z.dir==='BUY'?1:-1,scoreAt(z,z.a.length-1)))}</span></div>
   <div class="row" style="margin-top:6px"><span class="mono" style="font-size:34px;font-weight:600">${fmt(z.px,d)}</span><span class="mono" style="color:${z.chg>=0?'var(--buy)':'var(--sell)'}">${z.chg>=0?'▲':'▼'} ${Math.abs(z.chg).toFixed(2)}%</span></div>
   <div class="spark"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="กราฟราคาทองย้อนหลัง 60 แท่ง">${z.dir==='WAIT'?'':ln(z.sl,'#ff6262','SL')+z.tp.map((v,i)=>ln(v,'#22c58b','TP'+(i+1))).join('')}<polyline points="${pts}" fill="none" stroke="#e2b04a" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>
   <div class="ladder ${z.dir==='WAIT'?'dim':''}">${[['en','เข้า',z.entry],['sl','SL',z.sl],['tp','TP1',z.tp[0]],['tp','TP2',z.tp[1]],['tp','TP3',z.tp[2]]].map(l=>`<div class="lv ${l[0]}">${l[1]}<b>${fmt(l[2],d)}</b></div>`).join('')}</div>
@@ -361,7 +363,7 @@ function signals(){
   segs('tfS',tf,k=>{st.tf=k;save();render();loadAll(k)});
   $('tape').innerHTML=all.map(([s,z])=>`<button class="tk ${s===st.sym?'on':''}" data-s="${s}"><span style="font-size:13px;color:var(--mut)">${s}${tag(s)}</span><span class="mono">${fmt(z.px,SY[s].d)}</span><span class="mono ${z.chg>=0?'up':'dn'}" style="font-size:13px">${z.chg>=0?'▲':'▼'} ${Math.abs(z.chg).toFixed(2)}%</span></button>`).join('');
   $('sigs').innerHTML=all.map(([s,z])=>{const d=SY[s].d;return`<article class="card sig ${z.dir}"><div class="hdr"><div><h3>${s}${tag(s)}</h3><span class="note">${SY[s].n} · ${tf}</span></div><span class="pill ${z.dir}">${DL[z.dir]}</span></div>
-    <div><div class="row" style="justify-content:space-between;font-size:13px;color:var(--mut)"><span>คะแนน</span><span class="mono">${z.conf}/100</span></div><div class="meter"><i style="width:${z.conf}%;background:${col(z.dir)}"></i></div></div>
+    ${(()=>{if(z.dir==='WAIT')return`<div class="note">คะแนนอินดิเคเตอร์ ${z.conf}/100 · ยังไม่ถึงเกณฑ์เข้าไม้</div>`;const q=prob(s,tf,z.dir==='BUY'?1:-1,scoreAt(z,z.a.length-1));if(!q)return'';return`<div class="odds"><div class="row" style="justify-content:space-between"><span>โอกาสถึง TP1</span><b class="mono ${q.p1>=55?'up':q.p1>=45?'':'dn'}">${q.p1}%</b></div><div class="meter"><i style="width:${q.p1}%;background:${q.p1>=55?'var(--buy)':q.p1>=45?'var(--gold)':'var(--sell)'}"></i></div><div class="note" style="margin-top:4px">TP2 ${q.p2}% · TP3 ${q.p3}% · จาก ${q.n} ไม้ที่คล้ายกันในอดีต</div></div>`})()}
     ${z.dir==='WAIT'?'<p class="wait-msg">ยังไม่มีจุดเข้า รอให้อินดิเคเตอร์ชี้ไปทางเดียวกันก่อน</p>':`<div class="lvls"><span>เข้า<b>${fmt(z.entry,d)}</b></span><span>SL<b class="dn">${fmt(z.sl,d)}</b></span><span>R:R<b>1:3</b></span>${z.tp.map((v,i)=>`<span>TP${i+1}<b class="up">${fmt(v,d)}</b></span>`).join('')}</div>`}
     ${(b=>`<p class="note" style="margin:0">สถิติย้อนหลัง ${tf}: ชนะ <b class="${b.wr>=50?'up':'dn'}">${b.wr.toFixed(0)}%</b> จาก ${b.n} ไม้ <a href="#stats" data-bt="${tf}" style="color:var(--gold2)">ดูรายละเอียด</a></p>`)(backtest(s,tf))}
     <ul class="why">${z.why.map(w=>`<li>${w}</li>`).join('')}</ul>
@@ -428,7 +430,7 @@ function analysis(){
   const head=A.bias==='WAIT'?`ยังไม่มีทิศชัด แผนหลักคือ<b>${DT[m.dir]}</b>เมื่อราคา${m.dir==='BUY'?'ย่อลงมา':'เด้งขึ้นไป'}ถึงโซน`:`มุมมองหลัก: <b>${DT[m.dir]}</b>`;
   const row=(n,v,c,x)=>`<div class="lv ${c}">${n}<b>${f(v)}</b>${x?`<small>${x}</small>`:''}</div>`;
   $('aPlan').innerHTML=`<div class="top"><div><h3 style="font-size:22px;margin:0">${sym}${tag(sym)}</h3><span class="note">${SY[sym].n} · วิเคราะห์จาก H4, H1, M15</span></div><span class="pill ${A.bias}">${A.bias==='WAIT'?'รอ':DT[m.dir]} · ${A.conf}</span></div>
-  <p style="margin:12px 0 14px;font-size:17px">${head} · ราคาตอนนี้ <span class="mono">${f(A.px)}</span></p>
+  <p style="margin:12px 0 14px;font-size:17px">${head} · ราคาตอนนี้ <span class="mono">${f(A.px)}</span></p>${(q=>q?`<p class="odds" style="margin:0 0 12px">โอกาสอ้างอิงจากสถิติ: สัญญาณ${m.dir==='BUY'?'ซื้อ':'ขาย'}บน H1 ของ ${sym} ในอดีต ถึง TP1 <b class="mono">${q.p1}%</b> · TP2 ${q.p2}% · TP3 ${q.p3}% <span class="note">(จาก ${q.n} ไม้)</span></p>`:'')(prob(sym,'H1',m.dir==='BUY'?1:-1,A.bias==='WAIT'?2.5:4))}
   <div class="ladder plan">${row('จุดเข้า',m.ent,'en',m.how.startsWith('ตั้ง')?'Limit':'Market')}${row('SL',m.sl,'sl','-1R')}${m.tp.map((t,k)=>row('TP'+(k+1),t,'tp','+'+m.rr[k].toFixed(1)+'R')).join('')}</div>
   <p class="wait-msg" style="margin-top:12px">${A.cancel}</p>`;
   $('aWhy').innerHTML=`<h3>เหตุผลในการเข้า</h3><ol class="why2">${A.why.map(w=>`<li>${w}</li>`).join('')}</ol>`;
@@ -455,12 +457,15 @@ function backtest(sym,tf,fl){fl=fl===undefined?!!st.bf:fl;
       while(hit<3&&dir*(hi-tp[hit])>=0){hit++;be=true}
       if(hit===3){out=3;break}}
     if(out===null)break;
-    T.push({t:a[i].time,dir,en,hit:out,r:[-1,1/3,1,2][out],bars:j-i});i=j+1;
+    T.push({t:a[i].time,dir,s:Math.abs(s),en,hit:out,r:[-1,1/3,1,2][out],bars:j-i});i=j+1;
   }
   const n=T.length,w=T.filter(t=>t.hit>=1).length,res={n,w,l:n-w,wr:n?w/n*100:0,tp2:n?T.filter(t=>t.hit>=2).length/n*100:0,tp3:n?T.filter(t=>t.hit>=3).length/n*100:0,R:T.reduce((x,t)=>x+t.r,0),T,from:a[210].time,to:a[a.length-1].time};
   a._bc[k]=res;return res;
 }
 const fR=v=>(Math.abs(v)<.05?'0.0':(v>0?'+':'')+v.toFixed(1))+'R';
+function prob(sym,tf,dir,score){const b=backtest(sym,tf,false),T=b.T;if(!T.length)return null;
+  const rate=(L,h)=>L.filter(t=>t.hit>=h).length,hi=Math.abs(score)>=3.5,sim=T.filter(t=>t.dir===dir&&(t.s>=3.5)===hi),n=sim.length,k=8;
+  const p=h=>Math.round((rate(sim,h)+k*rate(T,h)/T.length)/(n+k)*100);return{p1:p(1),p2:p(2),p3:p(3),n,all:T.length}}
 const when=t=>new Date(t*1000).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function statsView(){
   const tf=st.bt||'H1';segs('tfB',tf,k=>{st.bt=k;save();render();loadAll(k)});
